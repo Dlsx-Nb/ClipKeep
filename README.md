@@ -98,7 +98,10 @@
 ```text
 ClipKeep/
 ├── main.go                       # 程序主入口、WebView2 窗口与单实例唤醒
-├── build.ps1                     # 一键测试与编译轻量 拾笺.exe 的构建脚本
+├── 打包.bat                      # Windows 双击 / 命令行一键自动化打包脚本
+├── build.ps1                     # PowerShell 自动化测试、瘦身编译与发行打包脚本
+├── Makefile                      # 跨终端标准构建命令（build / release / test / clean）
+├── .github/workflows/release.yml # GitHub Actions 云端自动打包与 Release 发布工作流
 ├── go.mod / go.sum               # 极简 Go 依赖（仅 go-webview2 与 x/sys）
 ├── rsrc_windows_amd64.syso       # 内嵌高清图标与 Per-Monitor V2 DPI 清单
 ├── assets/                       # 应用图标 (.ico) 与 Windows 清单源文件
@@ -118,19 +121,46 @@ ClipKeep/
 
 ---
 
-## 从源码构建
+## 从源码自动化打包与发布
 
 ### 环境要求
 - Windows 10 / 11（64 位，系统默认已内置 Edge WebView2 Runtime）
 - [Go 1.22+](https://go.dev/dl/)（无需安装 GCC / MinGW / Node.js）
 
-### 一键编译
+### 本地一键打包（任选一种方式）
+
+**方式一：直接双击或运行 `打包.bat`（最简单）**
 ```powershell
-git clone <你的仓库地址> ClipKeep
-cd ClipKeep
-.\build.ps1
+.\打包.bat
+# 或指定版本号：
+.\打包.bat 1.1.0
 ```
-编译完成后将在当前目录生成轻量单文件 **`拾笺.exe`**。
+会自动运行全部单元测试，编译出超轻量 **`拾笺.exe`**，并在 `dist/` 目录生成：
+- `dist/拾笺.exe`（单文件绿色版，约 3.99 MB）
+- `dist/ClipKeep-v1.0.0-windows-amd64.zip`（含 `拾笺.exe`、`使用说明书.md`、`LICENSE` 的发行压缩包）
+- `dist/SHA256SUMS.txt`（文件校验码）
+
+**方式二：使用 PowerShell 构建脚本**
+```powershell
+# 仅快速编译根目录 拾笺.exe
+.\build.ps1
+
+# 编译并生成完整 dist/ 发行包与校验清单
+.\build.ps1 -Release -Version 1.0.0
+```
+
+**方式三：使用 Makefile**
+```bash
+make build          # 仅编译 拾笺.exe
+make release        # 完整测试 + 生成 dist/ 发行包
+make test           # 仅运行单元测试
+make clean          # 清理构建产物
+```
+
+### GitHub Actions 云端自动打包与发版
+仓库已内置 [`.github/workflows/release.yml`](.github/workflows/release.yml)：
+- 推送 `v*` 标签（例如 `git tag v1.0.0 && git push origin v1.0.0`）时，GitHub 云主机将自动测试、打包并发布 GitHub Release（附带 `拾笺.exe`、`.zip` 与 `SHA256SUMS.txt`）。
+- 也可在仓库 **Actions → 自动构建与发布 Windows EXE** 页面手动点击 **Run workflow** 随时触发云端打包下载。
 
 ---
 

@@ -1,0 +1,64 @@
+name: 自动构建与发布 Windows EXE
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "版本号（例如 1.0.0）"
+        required: false
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Go 环境
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: 确定版本号
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $v = "${{ github.ref_name }}".TrimStart("v")
+          } elseif ("${{ inputs.version }}" -ne "") {
+            $v = "${{ inputs.version }}".TrimStart("v")
+          } else {
+            $v = "1.0.0"
+          }
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: 执行测试并一键打包轻量 EXE 与发行包
+        shell: pwsh
+        run: .\build.ps1 -Release -Version "${{ steps.ver.outputs.version }}"
+
+      - name: 上传构建产物 (Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClipKeep-v${{ steps.ver.outputs.version }}-windows-amd64
+          path: |
+            dist/拾笺.exe
+            dist/*.zip
+            dist/SHA256SUMS.txt
+
+      - name: 自动创建 GitHub Release（仅标签触发）
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/拾笺.exe
+            dist/*.zip
+            dist/SHA256SUMS.txt
