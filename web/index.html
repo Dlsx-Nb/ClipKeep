@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拾笺 · 持久剪贴板</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左侧导览栏 -->
+    <aside class="sidebar" aria-label="分类导航">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect x="2" y="2" width="32" height="32" rx="9" fill="currentColor"/>
+            <rect x="9" y="9" width="18" height="20" rx="3.5" fill="var(--logo-paper)"/>
+            <rect x="13" y="6" width="10" height="5" rx="2.5" fill="var(--logo-paper)" stroke="currentColor" stroke-width="2"/>
+            <rect x="12.5" y="14.5" width="11" height="2.2" rx="1.1" fill="currentColor" opacity="0.78"/>
+            <rect x="12.5" y="19" width="11" height="2.2" rx="1.1" fill="currentColor" opacity="0.78"/>
+            <rect x="12.5" y="23.5" width="7" height="2.2" rx="1.1" fill="currentColor" opacity="0.58"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">拾笺</div>
+          <div class="brand-sub" id="guardStatusText">
+            <span class="status-dot" id="guardStatusDot"></span>
+            <span id="guardStatusLabel">正在守护剪贴板</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-item active" data-type="all">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>
+          </span>
+          <span class="nav-label">全部记录</span>
+          <span class="nav-count" data-count="all">0</span>
+        </button>
+
+        <button class="nav-item" data-type="pinned">
+          <span class="nav-icon nav-icon-amber">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.6l2.25 4.56 5.03.73-3.64 3.55.86 5.01L10 14.08l-4.5 2.37.86-5.01L2.72 7.89l5.03-.73L10 2.6z"/></svg>
+          </span>
+          <span class="nav-label">星标收藏</span>
+          <span class="nav-count" data-count="pinned">0</span>
+        </button>
+
+        <div class="nav-divider">内容类型</div>
+
+        <button class="nav-item" data-type="text">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M4 5.5h12M4 10h12M4 14.5h8"/></svg>
+          </span>
+          <span class="nav-label">纯文本</span>
+          <span class="nav-count" data-count="text">0</span>
+        </button>
+
+        <button class="nav-item" data-type="image">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.2" r="1.2"/><path d="M17 13.2l-3.6-3.4-4.2 4.2-1.8-1.6L3.5 16"/></svg>
+          </span>
+          <span class="nav-label">图片截图</span>
+          <span class="nav-count" data-count="image">0</span>
+        </button>
+
+        <button class="nav-item" data-type="link">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 11.5l3-3M7.2 8.2L5.6 9.8a3.2 3.2 0 104.5 4.5l1.6-1.6M12.8 11.8l1.6-1.6a3.2 3.2 0 10-4.5-4.5L8.3 7.3"/></svg>
+          </span>
+          <span class="nav-label">网页链接</span>
+          <span class="nav-count" data-count="link">0</span>
+        </button>
+
+        <button class="nav-item" data-type="code">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6L3 10l4 4M13 6l4 4-4 4M11 4.5l-2 11"/></svg>
+          </span>
+          <span class="nav-label">代码片段</span>
+          <span class="nav-count" data-count="code">0</span>
+        </button>
+
+        <button class="nav-item" data-type="color">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 100 14h.8a1.8 1.8 0 001.3-3 1.8 1.8 0 011.3-3H15a2 2 0 002-2 6 6 0 00-7-6z"/><circle cx="7" cy="9" r="0.9" fill="currentColor"/><circle cx="10" cy="6.8" r="0.9" fill="currentColor"/><circle cx="13" cy="8.5" r="0.9" fill="currentColor"/></svg>
+          </span>
+          <span class="nav-label">颜色色值</span>
+          <span class="nav-count" data-count="color">0</span>
+        </button>
+
+        <button class="nav-item" data-type="files">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5A1.5 1.5 0 015 5h3.2l1.6 1.8H15A1.5 1.5 0 0116.5 8.3v6.2A1.5 1.5 0 0115 16H5a1.5 1.5 0 01-1.5-1.5v-8z"/></svg>
+          </span>
+          <span class="nav-label">文件路径</span>
+          <span class="nav-count" data-count="files">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="storage-card">
+          <div class="storage-row">
+            <span class="storage-title">本地持久库</span>
+            <span class="storage-size" id="storageSize">0 KB</span>
+          </div>
+          <div class="storage-desc" id="storageDesc">断电与重启均不丢失</div>
+        </div>
+
+        <div class="sidebar-tools">
+          <button class="icon-btn" id="themeToggleBtn" title="切换宣纸浅色 / 曜石深色主题">
+            <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M15.8 12.6A6.5 6.5 0 017.4 4.2a6.5 6.5 0 108.4 8.4z"/></svg>
+            <span id="themeLabel">深色</span>
+          </button>
+          <button class="icon-btn" id="openSettingsBtn" title="偏好设置与备份">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.6"/><path d="M16.2 12.1a1.3 1.3 0 00.26 1.43l.05.05a1.58 1.58 0 11-2.23 2.23l-.05-.05a1.3 1.3 0 00-1.43-.26 1.3 1.3 0 00-.79 1.19v.14a1.58 1.58 0 11-3.16 0v-.07a1.3 1.3 0 00-.85-1.19 1.3 1.3 0 00-1.43.26l-.05.05a1.58 1.58 0 11-2.23-2.23l.05-.05a1.3 1.3 0 00.26-1.43 1.3 1.3 0 00-1.19-.79h-.14a1.58 1.58 0 110-3.16h.07a1.3 1.3 0 001.19-.85 1.3 1.3 0 00-.26-1.43l-.05-.05a1.58 1.58 0 112.23-2.23l.05.05a1.3 1.3 0 001.43.26h.06a1.3 1.3 0 00.79-1.19v-.14a1.58 1.58 0 113.16 0v.07a1.3 1.3 0 00.79 1.19 1.3 1.3 0 001.43-.26l.05-.05a1.58 1.58 0 112.23 2.23l-.05.05a1.3 1.3 0 00-.26 1.43v.06a1.3 1.3 0 001.19.79h.14a1.58 1.58 0 110 3.16h-.07a1.3 1.3 0 00-1.19.79z"/></svg>
+            <span>设置</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧主工作区 -->
+    <main class="main-area">
+      <!-- 顶部搜索与控制栏 -->
+      <header class="topbar">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/></svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="搜索文本、备注、链接或来源软件…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="search-clear hidden" id="searchClearBtn" title="清空搜索">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>
+          </button>
+          <kbd class="kbd-hint">/</kbd>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-soft" id="newClipBtn" title="手动添加一条持久保存的常用内容">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3.75v10.5M3.75 9h10.5"/></svg>
+            <span>随手记</span>
+          </button>
+
+          <button class="btn btn-pause" id="pauseToggleBtn" title="开启隐私暂停，临时不记录敏感复制内容">
+            <span class="pause-dot"></span>
+            <span id="pauseBtnText">监听中</span>
+          </button>
+
+          <button class="btn btn-ghost-danger" id="clearUnpinnedBtn" title="清空未收藏的记录（星标收藏会永久保留）">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h11M7 5V3.6a.6.6 0 01.6-.6h2.8a.6.6 0 01.6.6V5M5 5l.6 9.1a1.2 1.2 0 001.2 1.1h4.4a1.2 1.2 0 001.2-1.1L13 5"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 日期快捷筛选与迷你月历栏 -->
+      <div class="date-filter-bar" id="dateFilterBar">
+        <div class="date-pills" id="datePills" role="tablist" aria-label="按日期快捷筛选">
+          <button class="date-pill active" data-preset="all">全部时间</button>
+          <button class="date-pill" data-preset="today">今天</button>
+          <button class="date-pill" data-preset="yesterday">昨天</button>
+          <button class="date-pill" data-preset="7d">近 7 天</button>
+          <button class="date-pill" data-preset="30d">近 30 天</button>
+        </div>
+
+        <div class="date-picker-anchor">
+          <button class="date-picker-trigger" id="calendarTriggerBtn" title="打开日历选择指定日期或起止区间">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="3.5" width="13" height="12" rx="2.2"/>
+              <path d="M2.5 7.5h13M6 2v2.5M12 2v2.5"/>
+            </svg>
+            <span id="calendarTriggerLabel">按日历筛选</span>
+          </button>
+          <button class="date-reset-btn hidden" id="dateResetBtn" title="清除日期筛选">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>
+          </button>
+
+          <!-- 自定义高颜值迷你月历浮层 -->
+          <div class="calendar-popover hidden" id="calendarPopover" role="dialog" aria-label="选择筛选日期">
+            <div class="cal-mode-bar">
+              <div class="cal-mode-tabs" id="calModeTabs">
+                <button class="active" data-cal-mode="single">选单日</button>
+                <button data-cal-mode="range">选区间</button>
+              </div>
+              <button class="cal-today-btn" id="calTodayBtn">回到今天</button>
+            </div>
+
+            <div class="cal-nav">
+              <button class="cal-nav-btn" id="calPrevMonth" aria-label="上个月">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+              </button>
+              <div class="cal-month-title" id="calMonthTitle">2026 年 12 月</div>
+              <button class="cal-nav-btn" id="calNextMonth" aria-label="下个月">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+              </button>
+            </div>
+
+            <div class="cal-weekdays">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+
+            <div class="cal-footer">
+              <span class="cal-hint" id="calHint">蓝点表示当天有剪贴板记录</span>
+              <button class="cal-clear-btn" id="calClearBtn">清除</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-summary" id="filterSummary"></div>
+      </div>
+
+      <!-- 隐私暂停提示横幅 -->
+      <div class="pause-banner hidden" id="pauseBanner">
+        <div class="pause-banner-left">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>
+          <span>隐私模式已开启 — 当前不会记录你新复制的任何内容，适合复制密码与私密信息</span>
+        </div>
+        <button class="btn-link" id="resumeBannerBtn">立即恢复记录</button>
+      </div>
+
+      <!-- 卡片滚动列表 -->
+      <section class="feed-container" id="feedContainer">
+        <div class="feed-inner" id="clipList" role="list"></div>
+
+        <!-- 空状态 -->
+        <div class="empty-state hidden" id="emptyState">
+          <div class="empty-illustration" aria-hidden="true">
+            <svg viewBox="0 0 80 80" fill="none">
+              <rect x="14" y="14" width="52" height="56" rx="12" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.5"/>
+              <rect x="28" y="8" width="24" height="11" rx="5.5" fill="var(--bg-sidebar)" stroke="var(--border-strong)" stroke-width="1.5"/>
+              <rect x="24" y="30" width="32" height="4.5" rx="2.25" fill="var(--accent-soft)"/>
+              <rect x="24" y="40" width="24" height="4.5" rx="2.25" fill="var(--border-strong)"/>
+              <rect x="24" y="50" width="18" height="4.5" rx="2.25" fill="var(--border-strong)"/>
+            </svg>
+          </div>
+          <h3 id="emptyTitle">随时复制，拾笺为你妥善珍藏</h3>
+          <p id="emptyDesc">在任意软件按下 <kbd>Ctrl</kbd> + <kbd>C</kbd> 复制文字、链接、代码或截图，都会自动永久保存在这里，再也不会丢失。</p>
+          <button class="btn btn-soft hidden" id="emptyResetDateBtn" style="margin-top: 14px;">查看全部时间</button>
+        </div>
+
+        <div class="load-more-wrap hidden" id="loadMoreWrap">
+          <button class="btn btn-soft" id="loadMoreBtn">加载更多历史记录</button>
+        </div>
+      </section>
+
+      <!-- 底部快捷键提示条 -->
+      <footer class="shortcut-bar">
+        <div class="shortcut-group">
+          <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+          <span><kbd>Enter</kbd> 复制</span>
+          <span><kbd>Space</kbd> 预览编辑</span>
+          <span><kbd>S</kbd> 收藏</span>
+          <span><kbd>Del</kbd> 删除</span>
+        </div>
+        <div class="shortcut-right" id="hotkeyHint">全局呼出 <kbd>Alt + V</kbd></div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- 右侧详情与编辑抽屉 -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="detail-drawer hidden" id="detailDrawer" aria-label="记录详情">
+    <div class="drawer-header">
+      <div class="drawer-badges" id="drawerBadges"></div>
+      <button class="icon-close" id="drawerCloseBtn" title="关闭 (Esc)">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody">
+      <!-- 动态内容区 -->
+      <div class="drawer-content-section" id="drawerContentSection"></div>
+
+      <!-- 备注编辑 -->
+      <div class="drawer-field">
+        <label for="drawerNoteInput">备注标签（便于快速搜索回忆）</label>
+        <div class="note-row">
+          <input id="drawerNoteInput" type="text" maxlength="200" placeholder="例如：公司发票抬头、常用邮件结尾、配色主蓝…" />
+          <button class="btn btn-soft" id="saveNoteBtn">保存备注</button>
+        </div>
+      </div>
+
+      <!-- 元信息 -->
+      <div class="drawer-meta-grid" id="drawerMetaGrid"></div>
+    </div>
+
+    <div class="drawer-footer">
+      <button class="btn btn-primary" id="drawerCopyBtn">一键复制</button>
+      <button class="btn btn-soft" id="drawerPlainCopyBtn">复制纯文本</button>
+      <button class="btn btn-soft" id="drawerPinBtn">星标收藏</button>
+      <button class="btn btn-ghost-danger" id="drawerDeleteBtn">删除</button>
+    </div>
+  </aside>
+
+  <!-- 图片高清灯箱 -->
+  <div class="lightbox hidden" id="lightbox">
+    <div class="lightbox-toolbar">
+      <span id="lightboxInfo"></span>
+      <div class="lightbox-actions">
+        <button class="btn btn-primary" id="lightboxCopyBtn">复制原图到剪贴板</button>
+        <button class="icon-close light" id="lightboxCloseBtn" title="关闭 (Esc)">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lightboxImg" src="" alt="剪贴板原图预览" />
+    </div>
+  </div>
+
+  <!-- 随手记弹窗 -->
+  <div class="modal-backdrop hidden" id="newClipModal" role="dialog" aria-modal="true" aria-label="随手记一条持久内容">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>随手记一条持久内容</h3>
+        <button class="icon-close" data-close-modal="newClipModal" aria-label="关闭">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="newClipContent">内容（自动识别链接、代码、色值或纯文本）</label>
+          <textarea id="newClipContent" rows="5" placeholder="输入你想要永久保存的常用地址、回复模板、代码片段或灵感…"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="newClipNote">备注（可选）</label>
+          <input id="newClipNote" type="text" maxlength="200" placeholder="给它起个容易搜索的名字…" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-soft" data-close-modal="newClipModal">取消</button>
+        <button class="btn btn-primary" id="submitNewClipBtn">永久保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 偏好设置与数据备份弹窗 -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-label="偏好设置与数据守护">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>偏好设置与数据守护</h3>
+        <button class="icon-close" data-close-modal="settingsModal" aria-label="关闭">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>
+        </button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="settings-group">
+          <div class="settings-group-title">视觉与外观</div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">界面主题</div>
+              <div class="setting-desc">宣纸暖白适合日间阅读，曜石静夜柔和护眼</div>
+            </div>
+            <div class="segmented" id="themeSegmented">
+              <button data-theme-val="light">宣纸暖白</button>
+              <button data-theme-val="dark">曜石静夜</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title">桌面交互体验</div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">全局呼出快捷键</div>
+              <div class="setting-desc">在任意界面随时唤出或收起拾笺窗口</div>
+            </div>
+            <select id="settingHotkey" class="select-input">
+              <option value="alt+v">Alt + V（推荐）</option>
+              <option value="ctrl+shift+v">Ctrl + Shift + V</option>
+              <option value="none">关闭全局快捷键</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">开机自动启动</div>
+              <div class="setting-desc">开机后静默驻留系统托盘，第一刻起守护每次复制</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="settingAutoStart" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">关闭窗口时最小化到托盘</div>
+              <div class="setting-desc">点击右上角关闭不退出程序，继续后台记录剪贴板</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="settingCloseToTray" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">复制后自动隐藏窗口</div>
+              <div class="setting-desc">选好历史记录复制后自动收起，立即回到原软件粘贴</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="settingHideOnCopy" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">窗口始终置顶</div>
+              <div class="setting-desc">方便对照参考或连续复制多条记录</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="settingAlwaysOnTop" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title">持久化与备份迁移</div>
+
+          <div class="storage-path-card">
+            <div class="storage-path-head">
+              <div>
+                <div class="setting-name">数据存储路径</div>
+                <div class="setting-desc">可指定任意磁盘或同步目录；选择盘符根目录或非空文件夹时会自动创建「拾笺数据」子目录防污染</div>
+              </div>
+              <span class="storage-mode-badge" id="storageModeBadge">默认路径</span>
+            </div>
+            <div class="storage-path-row">
+              <input
+                type="text"
+                id="storagePathInput"
+                class="storage-path-input"
+                placeholder="例如：D:\我的剪贴板数据"
+                spellcheck="false"
+              />
+              <button class="btn btn-soft" id="browseStorageBtn" type="button">浏览文件夹</button>
+            </div>
+            <div class="storage-path-foot">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="migrateStorageCheckbox" checked />
+                <span>切换时自动迁移当前历史记录与图片到新路径</span>
+              </label>
+              <div class="storage-path-btns">
+                <button class="btn btn-soft hidden" id="resetStorageBtn" type="button">恢复默认</button>
+                <button class="btn btn-primary" id="applyStorageBtn" type="button">应用路径</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">智能去重并置顶</div>
+              <div class="setting-desc">重复复制相同内容时自动合并并刷新时间，保持列表清爽</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="settingDeduplicate" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">未收藏记录保留上限</div>
+              <div class="setting-desc">星标收藏永远不受上限影响，默认全部永久保存</div>
+            </div>
+            <select id="settingMaxHistory" class="select-input">
+              <option value="0">永久保存（不限条数）</option>
+              <option value="500">保留最近 500 条</option>
+              <option value="2000">保留最近 2000 条</option>
+              <option value="5000">保留最近 5000 条</option>
+            </select>
+          </div>
+
+          <div class="backup-actions">
+            <button class="btn btn-soft" id="exportBackupBtn">导出完整备份 (.json)</button>
+            <button class="btn btn-soft" id="importBackupBtn">导入恢复备份</button>
+            <button class="btn btn-soft" id="openDataDirBtn">打开本地数据目录</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div class="modal-backdrop hidden" id="confirmModal">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="confirmTitle">确认操作</h3>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text" id="confirmText"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-soft" id="confirmCancelBtn">取消</button>
+        <button class="btn btn-danger" id="confirmOkBtn">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 悬浮 Toast 提示 -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

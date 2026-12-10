@@ -1,0 +1,21 @@
+# 构建产物与临时文件
+*.exe
+*.tmp
+*.log
+/dist/
+/build/
+
+# 本地用户数据（绝不提交个人剪贴板隐私记录）
+/data/
+/拾笺数据/
+portable.txt
+runtime.json
+storage.json
+items.json
+settings.json
+
+# IDE 与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
